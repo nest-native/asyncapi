@@ -10,8 +10,8 @@ server.
 
 - `AsyncApiModule.forRootAsync({ imports, inject, useFactory })` awaiting a
   `ConfigService` to produce the module's `defaultInfo`
-- Reading the resolved options back from the DI container under
-  `ASYNC_API_MODULE_OPTIONS` and feeding them into `getAsyncApiDocument`
+- `getAsyncApiDocument` reading the resolved `defaultInfo` itself, with no
+  extra wiring, while an explicit `description` passed to it is added on top
 - The generated document's `info.title` / `info.version` coming entirely from
   the async-resolved config (`Notifications Service` / `2.1.0`)
 - A `@AsyncApiChannel` handler with a class-validator `@AsyncApiMessage` payload,
@@ -38,6 +38,6 @@ channel/message wiring, and validates the output with `@asyncapi/parser`.
   `ConfigService` into the options factory.
 - `src/notifications/notifications.handler.ts`: the channel handler.
 - `src/notifications/notification.dto.ts`: the class-validator payload DTO.
-- `src/asyncapi.ts`: reads the resolved module options and builds the document.
+- `src/asyncapi.ts`: builds the document; the module's `defaultInfo` seeds its `info`.
 - `scripts/smoke.ts`: boots the app, asserts the wiring, and validates with
   `@asyncapi/parser`.

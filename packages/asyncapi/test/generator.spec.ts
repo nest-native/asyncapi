@@ -12,6 +12,7 @@ import {
   getAsyncApiDocument,
 } from '../generator';
 import { AsyncApiModule } from '../asyncapi.module';
+import { AsyncApiModuleOptions } from '../interfaces';
 import {
   AsyncApiChannel,
   AsyncApiChannelBindings,
@@ -790,6 +791,144 @@ describe('getAsyncApiDocument', () => {
 
       assert.equal(document.info.title, DEFAULT_DOCUMENT_TITLE);
       assert.equal(document.info.version, DEFAULT_DOCUMENT_VERSION);
+    } finally {
+      await app.close();
+    }
+  });
+
+  it('seeds info from the defaultInfo registered with forRoot', async () => {
+    const app = await Test.createTestingModule({
+      imports: [
+        AsyncApiModule.forRoot({
+          defaultInfo: {
+            title: 'Orders Service',
+            version: '2.0.0',
+            description: 'Order events',
+            termsOfService: 'https://example.com/terms',
+            contact: { name: 'Orders team' },
+            license: { name: 'MIT' },
+          },
+        }),
+      ],
+      providers: [OrdersService],
+    }).compile();
+    await app.init();
+
+    try {
+      assert.deepEqual(getAsyncApiDocument(app).info, {
+        title: 'Orders Service',
+        version: '2.0.0',
+        description: 'Order events',
+        termsOfService: 'https://example.com/terms',
+        contact: { name: 'Orders team' },
+        license: { name: 'MIT' },
+      });
+    } finally {
+      await app.close();
+    }
+  });
+
+  it('lets each field of the explicit config win over defaultInfo', async () => {
+    const app = await Test.createTestingModule({
+      imports: [
+        AsyncApiModule.forRoot({
+          defaultInfo: {
+            title: 'Module title',
+            version: '2.0.0',
+            description: 'Module description',
+            contact: { name: 'Module team', email: 'module@example.com' },
+          },
+        }),
+      ],
+      providers: [OrdersService],
+    }).compile();
+    await app.init();
+
+    try {
+      const document = getAsyncApiDocument(app, {
+        title: 'Explicit title',
+        version: undefined,
+        contact: { name: 'Explicit team' },
+      });
+
+      assert.deepEqual(document.info, {
+        title: 'Explicit title',
+        version: '2.0.0',
+        description: 'Module description',
+        contact: { name: 'Explicit team' },
+      });
+    } finally {
+      await app.close();
+    }
+  });
+
+  it('seeds info from the defaultInfo resolved by forRootAsync', async () => {
+    @Injectable()
+    class ServiceConfig {
+      readonly name = 'Notifications Service';
+      readonly version = '2.1.0';
+    }
+
+    const app = await Test.createTestingModule({
+      imports: [
+        AsyncApiModule.forRootAsync({
+          extraProviders: [ServiceConfig],
+          inject: [ServiceConfig],
+          useFactory: async (config: ServiceConfig) => ({
+            defaultInfo: { title: config.name, version: config.version },
+          }),
+        }),
+      ],
+      providers: [OrdersService],
+    }).compile();
+    await app.init();
+
+    try {
+      const document = getAsyncApiDocument(app, { description: 'Explicit' });
+
+      assert.deepEqual(document.info, {
+        title: 'Notifications Service',
+        version: '2.1.0',
+        description: 'Explicit',
+      });
+    } finally {
+      await app.close();
+    }
+  });
+
+  it('applies the document defaults when the module registers no defaultInfo', async () => {
+    const app = await Test.createTestingModule({
+      imports: [AsyncApiModule.forRoot()],
+      providers: [OrdersService],
+    }).compile();
+    await app.init();
+
+    try {
+      assert.deepEqual(getAsyncApiDocument(app).info, {
+        title: DEFAULT_DOCUMENT_TITLE,
+        version: DEFAULT_DOCUMENT_VERSION,
+      });
+    } finally {
+      await app.close();
+    }
+  });
+
+  it('applies the document defaults when the forRootAsync factory resolves no options', async () => {
+    const app = await Test.createTestingModule({
+      imports: [
+        AsyncApiModule.forRootAsync({
+          useFactory: () => undefined as unknown as AsyncApiModuleOptions,
+        }),
+      ],
+      providers: [OrdersService],
+    }).compile();
+    await app.init();
+
+    try {
+      assert.deepEqual(getAsyncApiDocument(app).info, {
+        title: DEFAULT_DOCUMENT_TITLE,
+        version: DEFAULT_DOCUMENT_VERSION,
+      });
     } finally {
       await app.close();
     }

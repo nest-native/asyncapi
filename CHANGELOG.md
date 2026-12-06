@@ -44,6 +44,22 @@ package release is useful for users.
   The same script still runs against the lockfile in `release:check`. No
   published range changed.
 
+### Fixed
+
+- **`defaultInfo` now seeds the generated document.** `getAsyncApiDocument()`
+  never read the options registered with `AsyncApiModule.forRoot()` or
+  `forRootAsync()`, so the documented `defaultInfo` option did nothing and a
+  document generated without an explicit `title` came out as `AsyncAPI`
+  `1.0.0`. It now lays its `config` argument over the module's `defaultInfo`
+  field by field: a field set explicitly wins, a field left out keeps the
+  module's value, and an application that never imports the module gets the
+  same document as before. `defaultInfo` is now typed as
+  `AsyncApiDocumentConfig` (it was `Record<string, string>`), so it also
+  accepts `contact` and `license`; an object literal with a key outside the
+  `info` fields no longer compiles, where before that key was silently
+  ignored. Sample 06 drops the workaround that read the options back from
+  `ASYNC_API_MODULE_OPTIONS` and passed them in by hand.
+
 ## 0.3.0
 
 - **NestJS 12 is now an allowed peer** (`@nestjs/common` / `@nestjs/core`

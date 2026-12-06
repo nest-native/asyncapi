@@ -108,7 +108,8 @@ export class AppModule {}
 ```
 
 Generate the document from a running application — the AsyncAPI counterpart to
-`SwaggerModule.createDocument`:
+`SwaggerModule.createDocument`. The module's `defaultInfo` seeds the document's
+`info`, and a field set in the config passed here wins over it:
 
 ```ts
 import { getAsyncApiDocument } from '@nest-native/asyncapi';

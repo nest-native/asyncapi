@@ -33,6 +33,11 @@ async function smoke(): Promise<void> {
     // a hard-coded value in the document builder.
     assert.equal(document.info.title, 'Notifications Service');
     assert.equal(document.info.version, '2.1.0');
+    // The explicit config passed to getAsyncApiDocument is laid over it.
+    assert.equal(
+      document.info.description,
+      'Notification events documented with async-resolved config.',
+    );
 
     const channel = document.channels?.notifications;
     assert.ok(channel, 'the notifications channel is registered');
