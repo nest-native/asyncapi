@@ -142,7 +142,9 @@ AsyncApiModule.forRootAsync({
 ```
 
 Both registrations return a global `DynamicModule` by default. Pass
-`isGlobal: false` to scope it to a single module boundary.
+`isGlobal: false` to scope it to a single module boundary. `defaultInfo` seeds
+the `info` of every document `getAsyncApiDocument()` generates; a field set in
+the config passed to `getAsyncApiDocument()` wins over it.
 
 ### Decorating a handler
 

@@ -5,6 +5,7 @@ import {
   AsyncApiMessageBindingsMap,
   AsyncApiOperationBindingsMap,
 } from './bindings';
+import { ASYNC_API_MODULE_OPTIONS } from './asyncapi.module';
 import {
   ASYNC_API_CHANNEL_BINDINGS_METADATA,
   ASYNC_API_CHANNEL_METADATA,
@@ -31,7 +32,7 @@ import {
   AsyncApiOperationObject,
   AsyncApiServerObject,
 } from './document';
-import { AsyncApiDocumentConfig } from './interfaces';
+import { AsyncApiDocumentConfig, AsyncApiModuleOptions } from './interfaces';
 import { buildRef } from './references';
 import { AsyncApiDocumentScanner, ScannedHandler } from './scanner';
 import { AsyncApiSchemaRegistry, SchemaSource } from './schema';
@@ -565,6 +566,46 @@ function buildComponents(body: DocumentBody): AsyncApiDocument['components'] {
 }
 
 /**
+ * Read the `defaultInfo` registered through `AsyncApiModule.forRoot()` or
+ * `forRootAsync()`, or an empty config when the application never imported the
+ * module. The provider is looked up in the container rather than with
+ * `app.get()`, which throws for a token that is not registered.
+ */
+function findModuleDefaultInfo(
+  modulesContainer: ModulesContainer,
+): AsyncApiDocumentConfig {
+  for (const moduleRef of modulesContainer.values()) {
+    const wrapper = moduleRef.providers.get(ASYNC_API_MODULE_OPTIONS);
+
+    if (wrapper !== undefined) {
+      const options = wrapper.instance as AsyncApiModuleOptions | undefined;
+      return options?.defaultInfo ?? {};
+    }
+  }
+
+  return {};
+}
+
+/**
+ * Lay the explicit document config over the module's `defaultInfo`, field by
+ * field: a field the explicit config leaves `undefined` keeps the module's
+ * value. `contact` and `license` are replaced whole, never merged.
+ */
+function mergeDocumentConfig(
+  defaults: AsyncApiDocumentConfig,
+  config: AsyncApiDocumentConfig,
+): AsyncApiDocumentConfig {
+  return {
+    title: config.title ?? defaults.title,
+    version: config.version ?? defaults.version,
+    description: config.description ?? defaults.description,
+    termsOfService: config.termsOfService ?? defaults.termsOfService,
+    contact: config.contact ?? defaults.contact,
+    license: config.license ?? defaults.license,
+  };
+}
+
+/**
  * Generate an AsyncAPI 3.0 document for a running NestJS application.
  *
  * This is the AsyncAPI counterpart to `SwaggerModule.createDocument`: it walks
@@ -573,8 +614,13 @@ function buildComponents(body: DocumentBody): AsyncApiDocument['components'] {
  * resolved application's `ModulesContainer` and a {@link MetadataScanner} drive
  * the walk; no extra module import is required in the consuming application.
  *
+ * When the application registered `AsyncApiModule.forRoot()` or
+ * `forRootAsync()`, its `defaultInfo` seeds the document's `info`; every field
+ * set in `config` wins over it.
+ *
  * @param app   A NestJS application or application context.
- * @param config Document-level metadata (title, version, contact, …).
+ * @param config Document-level metadata (title, version, contact, …), laid
+ *   over the module's `defaultInfo`.
  */
 export function getAsyncApiDocument(
   app: INestApplicationContext,
@@ -586,5 +632,8 @@ export function getAsyncApiDocument(
     new MetadataScanner(),
   );
 
-  return buildAsyncApiDocument(config, scanner.scan());
+  return buildAsyncApiDocument(
+    mergeDocumentConfig(findModuleDefaultInfo(modulesContainer), config),
+    scanner.scan(),
+  );
 }

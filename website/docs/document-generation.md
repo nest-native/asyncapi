@@ -51,6 +51,13 @@ The second argument seeds the document's `info` object. Every field is optional.
 | `contact` | Contact `{ name?, url?, email? }` | — |
 | `license` | License `{ name, url? }` | — |
 
+When the application registered `AsyncApiModule.forRoot()` or `forRootAsync()`
+with a `defaultInfo`, that object takes the same fields and seeds `info` first;
+each field set in the second argument wins over it, and a field left out (or
+`undefined`) keeps the module's value. `contact` and `license` are replaced
+whole, not merged. Without the module, only the second argument and the
+defaults above apply.
+
 Channels, operations, messages, and servers are discovered from metadata and are
 never configured here. This is the AsyncAPI counterpart to
 `@nestjs/swagger`'s `DocumentBuilder` for the parts that cannot be derived from

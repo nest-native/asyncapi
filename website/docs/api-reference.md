@@ -19,7 +19,7 @@ AsyncApiModule.forRoot({
 | Option | Purpose |
 | --- | --- |
 | `isGlobal` | Defaults to `true`; set `false` for module-scoped registration |
-| `defaultInfo` | Default document `info` metadata as a string map |
+| `defaultInfo` | Default `info` fields for `getAsyncApiDocument` (`title`, `version`, `description`, `termsOfService`, `contact`, `license`); a field set in its `config` argument wins |
 
 ### `AsyncApiModule.forRootAsync(options)`
 
@@ -69,7 +69,9 @@ See [Decorators](decorators.md) for full options.
 
 Walks the running application's NestJS metadata and returns a spec-compliant
 AsyncAPI 3.0 document. The AsyncAPI counterpart to
-`SwaggerModule.createDocument`. See [Document Generation](document-generation.md).
+`SwaggerModule.createDocument`. `config` is laid over the module's `defaultInfo`
+field by field, so an explicit field wins. See
+[Document Generation](document-generation.md).
 
 ### `buildAsyncApiDocument(config, handlers)`
 
