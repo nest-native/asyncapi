@@ -8,6 +8,13 @@ package release is useful for users.
 
 ## Unreleased
 
+## 0.4.1
+
+- **Documentation, code unchanged.** The npm README and the migration guide no
+  longer call `nestjs-asyncapi` abandoned or AsyncAPI 2.x only: its 2.0 (May
+  2026) emits AsyncAPI 3.0. The guide now covers moving from its 1.x and from
+  its 2.x, and says when staying on it is the better choice.
+
 ## 0.4.0
 
 - **Dependency advisories, published package unchanged.** The dev tree takes

@@ -24,10 +24,10 @@ const Channels = {
  * The `ms/create/feline` channel handler, ported from the `nestjs-asyncapi`
  * felines microservice controller.
  *
- * In `nestjs-asyncapi` (2.x) a single method stacked `@AsyncApiSend` and
- * `@AsyncApiReceive`, each carrying its own `{ channel, message }`. AsyncAPI 3.0
- * separates the channel (the address) from the operations (the send/receive
- * actions), so the migration is mechanical:
+ * In `nestjs-asyncapi` 2.x a single method stacked `@AsyncApiSend` and
+ * `@AsyncApiReceive` (`@AsyncApiPub` / `@AsyncApiSub` on 1.x), each carrying
+ * its own `{ channel, message }`. Here the channel (the address) is declared
+ * once and each method declares one operation, so the migration is mechanical:
  *
  * - the shared `channel` moves up to a class-level `@AsyncApiChannel('id')`;
  * - `@AsyncApiSend({ message: { payload } })` becomes a method-level

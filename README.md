@@ -11,7 +11,7 @@
 </p>
 
 > [!NOTE]
-> **Status: `0.4.0` (`0.x`).** Functional and fully tested (100% coverage), and
+> **Status: `0.4.1` (`0.x`).** Functional and fully tested (100% coverage), and
 > usable today — but the public API may still change before `1.0`. The decorator
 > set (`@AsyncApiChannel`, `@AsyncApiPub` / `@AsyncApiSub`, `@AsyncApiMessage`,
 > `@AsyncApiHeaders`, `@AsyncApiServer`), `getAsyncApiDocument()`, the docs route
@@ -38,16 +38,12 @@ behind a facade. It is documentation only — not a runtime transport.
 
 ## Why
 
-AsyncAPI documentation for NestJS is effectively unserved today:
-
-- `nestjs-asyncapi` is the de-facto generator and is effectively abandoned:
-  AsyncAPI 3.0 was requested in Dec 2023 with no progress
-  ([`#518`](https://github.com/flamewow/nestjs-asyncapi/issues/518)), it breaks
-  on current Node and `@nestjs/swagger`
-  ([`#596`](https://github.com/flamewow/nestjs-asyncapi/issues/596)), and users
-  openly ask whether it is still maintained
-  ([`#578`](https://github.com/flamewow/nestjs-asyncapi/issues/578)).
-- There is no official `@nestjs/asyncapi` to replace it.
+- There is no official `@nestjs/asyncapi`. The established community generator,
+  [`nestjs-asyncapi`](https://github.com/flamewow/nestjs-asyncapi), emits
+  AsyncAPI 3.0 since its 2.0 release (May 2026); this package takes a different
+  shape, closer to `@nestjs/swagger`, and the
+  [migration guide](docs/migration-from-nestjs-asyncapi.md#before-you-migrate)
+  compares the two.
 
 This package's headline differentiators:
 
@@ -206,11 +202,12 @@ Zod schema paths, and the docs-route options — see the
 
 ## Migrating from `nestjs-asyncapi`
 
-If you are moving off the abandoned 2.x
-[`nestjs-asyncapi`](https://github.com/flamewow/nestjs-asyncapi), the
-[migration guide](docs/migration-from-nestjs-asyncapi.md) maps every 2.x
-decorator and the `AsyncApiDocumentBuilder` flow onto this package's AsyncAPI 3.0
-model. It is validated end-to-end by porting the `nestjs-asyncapi` "felines"
+If you are moving from
+[`nestjs-asyncapi`](https://github.com/flamewow/nestjs-asyncapi), 1.x (AsyncAPI
+2.x) or 2.x (AsyncAPI 3.0), the
+[migration guide](docs/migration-from-nestjs-asyncapi.md) maps every decorator
+and the `AsyncApiDocumentBuilder` flow onto this package, and says when staying
+on `nestjs-asyncapi` is the better fit. It is validated end-to-end by porting the `nestjs-asyncapi` "felines"
 sample app in
 [`sample/05-migration-nestjs-asyncapi`](sample/05-migration-nestjs-asyncapi),
 whose smoke test asserts the migration is faithful and validates the result with

@@ -50,7 +50,8 @@ you want documentation that mirrors how you already document HTTP:
 - You want a single generated spec that passes the official parser.
 - You want a docs route with a working viewer, not a "wire it yourself"
   experience.
-- You are moving off the abandoned `nestjs-asyncapi` 2.x package.
+- You are moving from `nestjs-asyncapi` and prefer a `@nestjs/swagger`-shaped
+  API (see the [migration page](migration.md)).
 
 For the design tradeoffs, see [Why Native](why-native.md). For the first
 runnable setup, continue with [Quick Start](quick-start.md).
