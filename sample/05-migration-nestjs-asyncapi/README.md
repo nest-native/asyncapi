@@ -10,9 +10,10 @@ polymorphic payload, and server, then validates it with the official
 
 ## What It Demonstrates
 
-- The 2.x → 3.0 model shift: a method that stacked `@AsyncApiSend` /
-  `@AsyncApiReceive` (each with its own `{ channel, message }`) becomes a
-  class-level `@AsyncApiChannel('id')` plus method-level `@AsyncApiPub()` /
+- The move of the channel to the class: a method that stacked `@AsyncApiSend` /
+  `@AsyncApiReceive` (`nestjs-asyncapi` 2.x; `@AsyncApiPub` / `@AsyncApiSub` on
+  1.x), each with its own `{ channel, message }`, becomes a class-level
+  `@AsyncApiChannel('id')` plus method-level `@AsyncApiPub()` /
   `@AsyncApiSub()` + `@AsyncApiMessage(Dto)`.
 - Coexistence with `@nestjs/microservices`: the `@EventPattern` transport
   bindings stay on the handlers; the package documents them without taking over

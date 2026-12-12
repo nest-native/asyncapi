@@ -1,6 +1,6 @@
 ---
 title: Why Native
-description: How @nest-native/asyncapi differs from hand-written spec files and the abandoned nestjs-asyncapi 2.x package.
+description: How @nest-native/asyncapi differs from hand-written spec files and from nestjs-asyncapi.
 ---
 
 # Why Native
@@ -20,20 +20,20 @@ Teams documenting event-driven Nest services usually land in one of two places:
 
 - A hand-maintained `asyncapi.yaml` that drifts from the code, because nothing
   ties the spec to the actual handlers and DTOs.
-- The de-facto `nestjs-asyncapi` package, which is effectively abandoned: it is
-  AsyncAPI 2.x only, AsyncAPI 3.0 was requested in December 2023 with no
-  progress, and it breaks on current Node and `@nestjs/swagger`.
+- The community `nestjs-asyncapi` package, which also derives the document from
+  decorators (AsyncAPI 3.0 since its 2.0, May 2026), with the channel repeated
+  on every method decorator.
 
-Both leave you maintaining the contract by hand. This package derives the
-contract from decorators, the same way `@nestjs/swagger` derives OpenAPI from
-`@Controller` metadata.
+This package derives the contract from decorators the way `@nestjs/swagger`
+derives OpenAPI from `@Controller` metadata: the channel is declared once per
+class, and each method declares one operation.
 
 ## Comparison
 
 | Approach | Good fit | Tradeoff |
 | --- | --- | --- |
 | Hand-written `asyncapi.yaml` | Tiny or stable specs, non-Nest stacks | Drifts from code; no link to handlers, DTOs, or DI |
-| `nestjs-asyncapi` (2.x) | Legacy apps already on it | Abandoned, AsyncAPI 2.x only, breaks on current Node and `@nestjs/swagger` |
+| `nestjs-asyncapi` | Apps that document WebSocket gateways, want security-scheme helpers, or run NestJS 10 / Node 20 | Channel repeated per method; Kafka and AMQP bindings only; bundles `@asyncapi/generator` |
 | Generic AsyncAPI codegen | Spec-first teams | Inverts the flow; the spec is the source, not the Nest code |
 | `@nest-native/asyncapi` | Nest apps that want AsyncAPI 3.0 derived from decorated handlers and DTOs | Adds a small Nest-facing decorator API to learn |
 

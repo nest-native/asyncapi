@@ -20,7 +20,7 @@ Use the shortest path for the decision in front of you.
 ## Guides
 
 - [Validation](validation.md): class-validator DTOs and Zod payloads
-- [Migration](migration.md): moving from the abandoned `nestjs-asyncapi` 2.x
+- [Migration](migration.md): moving from `nestjs-asyncapi` 1.x or 2.x
 
 ## Samples
 

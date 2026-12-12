@@ -111,8 +111,12 @@ spec-compliant output, never hide AsyncAPI semantics.
 
 ### 8. Differentiation Strategy
 
-- AsyncAPI 3.0 native — the abandoned `nestjs-asyncapi` is 2.x and broken
-  on current Node/NestJS.
+- AsyncAPI 3.0 only, with the class-level channel model. `nestjs-asyncapi`
+  emits 3.0 too since its 2.0 (May 2026); describe the difference by shape and
+  scope (zero runtime dependencies, Zod, NATS/MQTT bindings, parser-validated
+  samples), never by calling it abandoned. Its strengths (WebSocket gateways,
+  security-scheme helpers, older NestJS and Node) are stated in the migration
+  guide, not hidden.
 - Mirrors `@nestjs/swagger`'s familiar shape exactly — same mental model
   for any Nest user who has documented an HTTP API.
 - Validated output: every generated spec passes the official parser.
