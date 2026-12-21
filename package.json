@@ -62,14 +62,16 @@
     "semver": "^7.8.6",
     "ts-node": "^10.9.2",
     "typescript": "^6.0.3",
-    "zod": "^4.4.3"
+    "zod": "^4.6.7"
   },
   "packageManager": "npm@11.21.1",
   "overrides": {
     "@nestjs/swagger": {
       "js-yaml": "^5.4.1"
     },
-    "multer": "^2.4.0",
-    "qs": "^6.16.0"
+    "multer": "^2.5.0",
+    "qs": "^6.16.1",
+    "glob@>=13": "^14.0.6",
+    "minimatch@>=7": "^11.0.10"
   }
 }
