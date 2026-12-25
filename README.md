@@ -74,11 +74,10 @@ NestJS 11 runs on any Node.js `>=22`. NestJS 12 is ESM-only, and a CommonJS
 application loads it through Node's `require(esm)`, which is behind a flag
 before Node.js 22.12.0 — so the 12 end of the range needs Node.js `>=22.12`.
 `engines` stays `>=22` because the 11 end does not need more. Both ends of the
-NestJS range are tested claims: the default install and lockfile stay on the
-11.x in the middle of it, and the `nestjs-compat` CI matrix installs each end
-on top — `11.0.1` with `@nestjs/swagger@11.4.4`, pinned exactly (every swagger
+NestJS range are tested claims: the default install and lockfile are on 12.x, and
+the `nestjs-compat` CI matrix installs NestJS 11 on top — `11.0.1` with `@nestjs/swagger@11.4.4`, pinned exactly (every swagger
 11.x peers on common/core `^11.0.1`, so that is the oldest graph the range can
-produce), and `^12` — proves every workspace, package and samples alike,
+produce), and the newest `^11` — proves every workspace, package and samples alike,
 resolved exactly that rather than a nested copy, and re-runs the suite, the
 build, and the whole sample matrix against it.
 
@@ -229,9 +228,9 @@ packages, using `node:test` and `c8`:
 - a Docusaurus docs-site build (`onBrokenLinks: throw`)
 - supply-chain audit for high-severity issues, across the package and docs site
 - a sample matrix where every generated document passes `@asyncapi/parser`
-- a NestJS compatibility matrix (`nestjs-compat`): each end of the published
-  peer range — `11.0.1` + `@nestjs/swagger@11.4.4` pinned exactly, and `^12` —
-  installed on top of the default 11 lockfile with `--no-save`, every
+- a NestJS compatibility matrix (`nestjs-compat`): NestJS 11 —
+  `11.0.1` + `@nestjs/swagger@11.4.4` pinned exactly, and the newest `^11` —
+  installed on top of the default 12 lockfile with `--no-save`, every
   workspace proven to resolve exactly that version with every peer range in
   the NestJS ecosystem satisfied, then typecheck, the suite, the build, and
   the full sample matrix re-run against it
