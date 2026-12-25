@@ -23,16 +23,15 @@ before Node.js 22.12.0 — so the 12 end of the range needs Node.js `>=22.12`.
 `engines` stays `>=22` because the 11 end does not need more. 12 also runs
 lifecycle hooks by component hierarchy level rather than registration order,
 which this package never depended on.
-Both ends of the NestJS range are tested: the default install and lockfile stay
-on an 11.x in the middle of it, and the `nestjs-compat` CI matrix installs each
-end on top, proves every workspace resolved exactly that, and re-runs the suite,
+Both ends of the NestJS range are tested: the default install and lockfile are
+on 12.x, and the `nestjs-compat` CI matrix installs NestJS 11 on top, proves every workspace resolved exactly that, and re-runs the suite,
 the build, and the full sample matrix — including the `@nestjs/swagger` schema
 chain and the `@nestjs/microservices` migration sample — against it. The
 published range is `^11.0.0 || ^12.0.0`; the oldest installable 11 graph we run
 is framework `11.0.1` with `@nestjs/swagger@11.4.4`, pinned exactly, because
 every swagger 11.x peers on `@nestjs/common` and `@nestjs/core` `^11.0.1` (this
 package itself uses nothing added after 11.0.0). The other leg floats on
-`^12.0.0`. Each leg proves every workspace resolves exactly that version and
+`^11.0.0`, the newest 11.x. Each leg proves every workspace resolves exactly that version and
 that every peer range in the NestJS ecosystem holds in the final tree, which
 catches the peer conflicts npm merely warns about. When you document DTOs
 on NestJS 12, install `@nestjs/swagger` 12 alongside (the optional peer range

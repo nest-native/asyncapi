@@ -219,7 +219,13 @@ entry should be one short paragraph with rationale.)
   except webpack's runtime chunk are byte-identical, and with
   `future.faster.ssgWorkerThreads` switched on (it is off here, so Docusaurus
   never loads `tinypool`) the site builds through a `tinypool` 2 worker pool.
-  Drop both overrides once Docusaurus moves to those majors.
+  Drop the overrides once Docusaurus moves to
+  those majors.
+  In 2026-12 `domutils` (fixed in 4.1.0) and `parse5` (fixed in 8.1.1) joined
+  them the same way: cheerio, css-select, htmlparser2 and renderkid ask for
+  `domutils` 2 or 3, and `parse5` 7. With both overridden, and
+  `postcss-selector-parser` at 7.2.1, the built site is byte-identical file by
+  file (nest-native/kafka, 2026-12-24).
 
 - **Strictness scope.** The non-negotiables (100% coverage,
   cognitive-complexity ≤ 15, zero published runtime deps, isolated
@@ -236,17 +242,16 @@ entry should be one short paragraph with rationale.)
   An optional peer must appear in `peerDependencies` as well as in
   `peerDependenciesMeta`: the meta block only carries the `optional` flag, so
   a peer listed there alone has no range for npm to validate at all. The
-  devDependencies and the lockfile stay on an 11.x in the middle of the
-  range: that is what `npm ci` and the default jobs test. The `nestjs-compat`
-  CI matrix is what makes the two *ends* tested claims: one entry per end
-  installs it on top of the lockfile with `npm install --no-save --workspaces
+  devDependencies and the lockfile are on 12.x: that is what `npm ci` and the
+  default jobs test. The `nestjs-compat` CI matrix is what keeps NestJS 11 a
+  tested claim: each entry installs one 11.x on top of the lockfile with `npm install --no-save --workspaces
   --include-workspace-root` and re-runs the build, typecheck, the suite, and
   the whole sample matrix (build first: the samples import
   `@nest-native/asyncapi` through the workspace link, whose entry points live
   in `packages/asyncapi/dist`, so a fresh checkout cannot typecheck the
   samples before the package is built). The `11 floor` entry pins the
   framework at `11.0.1` and `@nestjs/swagger` at `11.4.4`, exactly, with the
-  reasons next to the pins; the `12` entry floats on `^12.0.0`. A floor is an
+  reasons next to the pins; the `11 latest` entry floats on `^11.0.0`. A floor is an
   install-graph fact, not a source fact: this package imports `@nestjs/*`
   roots only and uses nothing 11.x-added, but every `@nestjs/swagger@11.x`
   peers on `common`/`core` `^11.0.1`, so 11.0.1 is the oldest framework that
@@ -254,16 +259,15 @@ entry should be one short paragraph with rationale.)
   line — is pinned at the low end of this package's own optional peer range.
   Such pins are not peer-range corrections (no consumer can reach the
   versions below them), and the published range changes only if the suite
-  actually fails at a floor. A dependabot PR that moves a `@nestjs/*`
-  devDependency to 12 is declined — merging it would stop testing the 11 end.
+  actually fails at a floor. A change that
+  drops an 11 entry is declined — it would stop testing the 11 end.
   Load-bearing details of a leg: `--workspaces --include-workspace-root`, not
   `--workspace-root`, because the samples pin `@nestjs/*` exactly and npm
-  otherwise satisfies each sample's 11 pin with a nested 11 copy while the
+  otherwise satisfies each sample's 12 pin with a nested 12 copy while the
   root reports the leg's version;
   `scripts/check-nestjs-resolution.mjs <spec> @nestjs/swagger@<spec>` runs in
   the leg and fails it on any version but the pinned one (a downgrade that
-  silently no-ops leaves the lockfile's 11.x in place, and "still 11" passes
-  a major check), on any nested copy, and on any peer range in the NestJS
+  silently no-ops leaves the lockfile's version in place), on any nested copy, and on any peer range in the NestJS
   ecosystem — every installed package at any depth that is `@nestjs/*` or
   peers on one, this package's own published ranges included — that the
   final tree does not satisfy, so a green leg is a claim about the pinned
@@ -285,22 +289,21 @@ entry should be one short paragraph with rationale.)
   Nothing may `require('@nestjs/<pkg>/package.json')` to read a version: the
   12 exports map does not expose it; read the manifest by path or walk up
   from `require.resolve`.
-- **The default major flips on a trigger, not per PR.** The devDependencies
-  and the lockfile move from 11 to 12 when either NestJS 12 exceeds 50% of
-  `@nestjs/core`'s weekly downloads or NestJS 11 stops receiving patches,
-  whichever comes first. Read the split from
-  `https://api.npmjs.org/versions/@nestjs%2Fcore/last-week` (on 2026-09-12:
-  11 at 71%, 10 at 19%, 12 at 5%). NestJS has no LTS; the previous major has
-  received patches for roughly a year after the next one shipped. Flipping
-  means the `12` matrix entry becomes the default install, the `11 floor`
-  entry stays, and the standing grouped dependabot PR for the peer set is
-  merged. Until then that PR stays open as the signal that the upgrade is one
-  merge away — a green run is not a reason to merge it.
+- **The default install is on NestJS 12 since 2026-12-24.** The devDependencies
+  and the lockfile moved from 11 to 12 together, with the grouped Dependabot
+  update for the peer set. The published range did not change: NestJS 11 stays in
+  it for as long as NestJS patches 11, and the `nestjs-compat` matrix tests
+  `11 floor` and `11 latest` (`^11.0.0`) on every run. On that date 11 had 54% of
+  `@nestjs/core`'s weekly downloads and 12 had 30%
+  (`https://api.npmjs.org/versions/@nestjs%2Fcore/last-week`), so a red 11 leg
+  blocks a release like any other job. The next major follows the same order:
+  widen the published range, test the new end in a leg of its own, and move the
+  default install later, as a separate decision.
 - **The lockfile must resolve every workspace's `@nestjs/*` from the root.**
   Every sample pins exactly the versions the root resolves, so a copy nested
   under `sample/*/node_modules` is lockfile drift: the samples then exercise
   a different NestJS than the suite, and the nested copy's `^11` peer makes
-  the 12 leg ERESOLVE before anything runs. This happened silently — grouped
+  the other major's leg ERESOLVE before anything runs. This happened silently — grouped
   dependabot bumps rewrote the sample manifests to `@nestjs/swagger` 11.4.7
   and `@types/node` 26.2.0 while the lockfile kept nested 11.4.4 / 26.0.1
   entries under all seven samples, and `npm ci` accepted it because it only

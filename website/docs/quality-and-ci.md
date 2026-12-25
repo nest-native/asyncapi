@@ -123,11 +123,10 @@ the lockfile.
 
 The published peer range is `@nestjs/common` / `@nestjs/core`
 `^11.0.0 || ^12.0.0`, plus the optional `@nestjs/swagger` peer at
-`^11.4.4 || ^12.0.0`. The devDependencies and the lockfile stay on an 11.x in
-the middle of that range — that is what `npm ci` and every job above test — and
-the `nestjs-compat` job is a matrix with one leg per end, so both ends are
-tested claims rather than assumptions. Each leg installs its end on top of the
-lockfile, then re-runs the build, the workspace-wide typecheck, the suite, and
+`^11.4.4 || ^12.0.0`. The devDependencies and the lockfile are on 12.x
+— that is what `npm ci` and every job above test — and the `nestjs-compat` job
+tests NestJS 11, so both ends are tested claims rather than assumptions. Each
+leg installs its version on top of the lockfile, then re-runs the build, the workspace-wide typecheck, the suite, and
 the sample matrix (the build runs first because the samples import
 `@nest-native/asyncapi` through the workspace link, whose entry points live in
 `packages/asyncapi/dist`).
@@ -135,7 +134,7 @@ the sample matrix (the build runs first because the samples import
 | Leg | Installs | Why this version |
 | --- | --- | --- |
 | `11 floor` | framework `11.0.1`, `@nestjs/swagger@11.4.4`, pinned exactly | The oldest graph the range can produce. This package imports `@nestjs/*` roots only and uses nothing added by a later 11.x, but every `@nestjs/swagger@11.x` peers on common/core `^11.0.1`, so 11.0.1 is the oldest framework that installs next to any swagger 11 at all; swagger is pinned at the low end of the package's own optional peer range. Exact pins mean a downgrade that silently no-ops fails instead of passing as "still 11". |
-| `12` | `^12.0.0` for both | The newest end; floats so a new 12.x patch is tested on the next run. |
+| `11 latest` | framework `^11.0.0`, `@nestjs/swagger@^11.4.7` | The newest 11.x, which most NestJS applications still run; floats so a new 11.x patch is tested on the next run. |
 
 The floor leg, by hand:
 
@@ -156,8 +155,8 @@ Before a leg runs anything, two gates prove the tree is the one it claims to
 test, because npm makes it easy to end up with another one. `--workspaces
 --include-workspace-root` (not `--workspace-root`) is what puts the leg's
 version in front of the samples: they pin `@nestjs/*` exactly, so with
-`--workspace-root` alone npm satisfies each sample's 11 pin by nesting an 11
-copy under it, and the sample matrix runs on 11 while the root reports
+`--workspace-root` alone npm satisfies each sample's 12 pin by nesting a 12
+copy under it, and the sample matrix runs on 12 while the root reports
 something else. And `scripts/check-nestjs-resolution.mjs` resolves the
 framework packages from inside every workspace and requires exactly the leg's
 version from the hoisted root copy — a nested copy fails even when its version
