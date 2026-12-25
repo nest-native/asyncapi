@@ -289,6 +289,9 @@ entry should be one short paragraph with rationale.)
   Nothing may `require('@nestjs/<pkg>/package.json')` to read a version: the
   12 exports map does not expose it; read the manifest by path or walk up
   from `require.resolve`.
+- Every `@nestjs/*` package a sample declares is also a root devDependency.
+  One that only a sample declares is nested under that sample when Dependabot
+  raises it, and the NestJS 11 jobs then fail to install.
 - **The default install is on NestJS 12 since 2026-12-24.** The devDependencies
   and the lockfile moved from 11 to 12 together, with the grouped Dependabot
   update for the peer set. The published range did not change: NestJS 11 stays in
